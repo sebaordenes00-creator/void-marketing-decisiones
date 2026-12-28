@@ -65,6 +65,9 @@ main{padding:14px 10px 80px}
 textarea,input,select{font-size:16px}
 #preview{font-size:16px}
 }
+.decidido{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:14px}
+.decidido summary{font-size:14px}
+.decidido .md{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -209,7 +212,7 @@ function boldBlock(d,re){
 }
 
 /* ---------- Estado ---------- */
-var KEY='void-decisiones-2026-12-28-v1';
+var KEY='void-decisiones-2026-12-28-v2';
 var S={r:{},c:{},t:{}},canStore=true;
 try{
   var raw=window.localStorage.getItem(KEY);
@@ -226,7 +229,7 @@ if(!canStore)noStore();
 /* ---------- DOM ---------- */
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 function add(parent){for(var i=1;i<arguments.length;i++)parent.appendChild(arguments[i]);return parent;}
-var TABS=[['clave','Decisiones clave'],['leads','Leads'],['eventos','Eventos'],['borradores','Análisis y borradores'],['guiones','Guiones'],['carpetas','Carpetas de agentes'],['mis','Mis decisiones']];
+var TABS=[['leads','Leads'],['eventos','Eventos'],['borradores','Análisis y borradores'],['guiones','Guiones'],['carpetas','Carpetas de agentes'],['mis','Mis decisiones']];
 var P={},nav=document.getElementById('nav');
 function go(id){
   TABS.forEach(function(t){P[t[0]].classList.toggle('on',t[0]===id);P[t[0]].tab.setAttribute('aria-selected',t[0]===id);});
@@ -323,45 +326,41 @@ function T(c,id,label,original){
 }
 function gotoBtn(tab,label,qid){
   var b=el('button','link',esc(label));b.type='button';
-  b.onclick=function(){go(tab);var t=qid&&document.getElementById('q-'+qid);if(t)t.scrollIntoView({block:'center'});};
+  b.onclick=function(){go(tab);var t=qid&&document.getElementById('q-'+qid);if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView({block:'center'});}};
   return b;
 }
 var APD=['Aprobar','Descartar','Posponer'];
 
-/* ================= DECISIONES CLAVE ================= */
-h2('clave','Decisiones clave');
-note('clave','**Urgente, según las fuentes:**\n\n- **FHIR Connectathon (12 de enero):** la recomendación es inscribirse hoy o mañana; la página oficial dice «Últimos días para inscribirte», sin fecha límite.\n- **Experimento con la red de los socios (propuesta de Esp. Resultados):** reunir 6 contactos entre hoy 28 y mañana 29, y enviar el 29 o 30 de diciembre.\n\nEsta página **no envía ni publica nada**. Marca tus decisiones y al final cópialas desde «Mis decisiones» para pegarlas en el chat con Grok.');
-var u=card('clave','Accesos a lo urgente');
-add(u,gotoBtn('eventos','Ir a la decisión sobre FHIR Connectathon','ev-fhir'));
-
-h3('clave','Contacto');
-var c=card('clave','Cuenta de envío','Bloqueante del primer envío: aprobar los mensajes **y la cuenta desde la que salen** (correos y LinkedIn). Las fuentes no proponen una cuenta específica; las alternativas de abajo son opciones para elegir.');
-Q(c,'k-cuenta','¿Desde qué cuenta saldría el contacto?',['Cuentas personales de Sebastián (correo y LinkedIn)','Correo de Void y LinkedIn personal de Sebastián','Otra (la indico en el comentario)','Todavía no decidir']);
-c=card('clave','Contacto en frío',sec(F.leads,/^## Antes del primer envío/));
-Q(c,'k-legal','¿Revisión legal o partir solo con la red de los socios?',['Hacer la revisión legal antes de contactar en frío','Acepto por escrito partir solo con la red de los socios','Partir con la red y, en paralelo, pedir la revisión legal','Posponer todo contacto'],{hint:'Ninguno de los centros con borrador consta como parte de la red de los socios. Si partes solo con la red, esos borradores quedan en espera, salvo que un socio conozca a alguien ahí.'});
-c=card('clave','Alcance: redes grandes','Esp. Leads y Contacto propone dejar en pausa los borradores a redes grandes. Según Esp. Eventos, salvo Maiposalud, sus candidatos son redes, clínicas grandes o instituciones públicas o especializadas.');
-Q(c,'k-redes','¿Las redes grandes entran en el alcance?',['No: solo centros privados medianos','Sí: incluirlas','Solo como contexto o para pedir derivación','Posponer']);
-c=card('clave','Experimento de la semana (Esp. Resultados)',sec(find('informe-inicial'),/^## Experimento propuesto/).replace(/^## .*\n/,''));
-Q(c,'k-experimento','¿Se hace la prueba con 6 contactos tibios?',['Autorizo la prueba reducida ahora','Dejarla preparada hasta completar los pasos anteriores del motor','No hacerla']);
-Q(c,'k-canal','¿Qué canal se usaría para todos en la prueba?',['Correo','LinkedIn','Definir después']);
-c=card('clave','Fecha del primer toque de los borradores','Propuesta de Esp. Leads y Contacto: toque 1 desde el **lunes 4 de enero de 2027**, si los bloqueantes están resueltos, partiendo con Maiposalud, Formed y Multimedical.');
-Q(c,'k-fecha','¿Cuándo sale el primer toque?',['Desde el 4 de enero, si los bloqueantes están resueltos','Más adelante (indico fecha en el comentario)','Todavía no fijar fecha']);
-
-h3('clave','Contenido');
-c=card('clave','Cierre de los videos fuera de la serie','`estilo.md` pide «Próximo episodio» como único cierre. Los guiones A y B invitan a conversar («Si quieres, conversemos cómo administran tu centro.»).');
-Q(c,'k-cta','¿Qué CTA usan las piezas A y B de LinkedIn?',['Aprobar «conversemos» para LinkedIn','Usar «Próximo episodio»','Posponer']);
-c=card('clave','Guiones originales W51-02 y W51-05','Las adaptaciones A y B repiten la idea de W51-02 y W51-05.');
-Q(c,'k-w51','Si se aprueban las adaptaciones, ¿qué pasa con los originales?',['No publicar W51-02 ni W51-05','Publicarlos igual','Decidir después']);
-c=card('clave','Contrato pendiente y videos sobre insumos o distribuidores','El motor comercial deja abierto si el contrato pendiente permite contenido sobre distribuidores, y varios videos de la primera quincena hablan de insumos médicos. Según Esp. Resultados, 9 de los 15 guiones de la primera quincena de enero tratan de distribuidores.');
-Q(c,'k-contrato','¿El contrato pendiente permite videos sobre insumos o distribuidores?',['Sí, lo revisé y lo permite','No lo permite: sacar esos videos','No está claro: revisar antes de publicarlos','Posponer']);
-
-h3('clave','Operación');
-c=card('clave','Falla técnica: timeout de Treg','La búsqueda de leads tardó **4 horas y 18 minutos** porque una llamada a Treg se quedó colgada y el límite de 30 minutos no la cortó. Además, **2 búsquedas en Maps fallaron por tiempo de espera**, así que el sector oriente quedó con poca cobertura.\n\n**Propuesta:** poner un tiempo máximo a las llamadas a Treg en Claude Code.');
-Q(c,'k-treg','¿Se corrige el timeout de Treg?',['Sí, poner tiempo máximo a las llamadas','Investigar más antes de cambiar','No corregir por ahora']);
-
+function yaDecidido(){
+  var d=el('details','decidido');d.id='q-ya-decidido';
+  d.appendChild(el('summary',null,'Ya decidido · 10 decisiones aplicadas y redes grandes descartadas'));
+  d.appendChild(el('div','md',md([
+    '**Tus respuestas a las 10 decisiones clave (ya aplicadas, no se vuelven a preguntar):**',
+    '',
+    '1. **Cuenta de envío:** Correo de Void y LinkedIn personal de Sebastián.',
+    '2. **Contacto en frío:** hacer la revisión legal antes de contactar en frío.',
+    '3. **Alcance, redes grandes:** no; solo centros privados medianos y pequeños.',
+    '4. **Experimento de la semana (6 contactos tibios):** autorizas la prueba reducida ahora.',
+    '5. **Canal del experimento:** correo.',
+    '6. **Primer toque de los borradores:** desde el 4 de enero, si los bloqueantes están resueltos.',
+    '7. **Cierre de las piezas A y B de LinkedIn:** aprobado «conversemos».',
+    '8. **Guiones originales W51-02 y W51-05:** decidir después (no se repite como pregunta por ahora).',
+    '9. **Contrato pendiente y videos sobre insumos o distribuidores:** sí, lo revisaste y lo permite.',
+    '10. **Timeout de Treg:** sí, poner tiempo máximo a las llamadas (ya aplicado).',
+    '',
+    '**Descartados por tu decisión de dejar fuera las redes grandes:**',
+    '',
+    '- Leads sin borrador por tamaño: Policenter, Medicenter y CLINI.',
+    '- Eventos: la revisión de superposición de RedSalud, Bupa, Dávila e Indisa, y los candidatos de Clínica Las Condes, Andes Salud, Clínica Dávila, Grupo Alemana, Interclínica, UC Christus, Bupa Chile, Hospital Dr. Luis Calvo Mackenna, Hospital Clínico San Borja Arriarán, RedSalud, Prestadores Banmédica, FALP y Red Interclínica.',
+    '- Borradores antiguos de Esp. Eventos: Gabriela Villavicencio (FALP), Claudia Donoso Candia (Banmédica), Jorge Melgarejo (UC Christus) y Rossana Pineda Garfias (RedSalud).'
+  ].join('\n'))));
+  return d;
+}
+var c;
 /* ================= LEADS ================= */
 h2('leads','Leads');
 note('leads',sec(F.grok,/^## Resumen/)+'\n\n[Ver fuente de Grok]('+F.grok.url+') · [Ver análisis de Leads y Contacto]('+F.leads.url+')');
+P.leads.appendChild(yaDecidido());
 var gr=rows(sec(F.grok,/^## Tabla/)),pr=rows(sec(F.leads,/^## Lista priorizada/));
 function prio(n){for(var i=0;i<pr.length;i++)if(pr[i][1]===n)return pr[i];return null;}
 function prioMd(p){return p?'\n\n**Priorización ('+p[0]+'):** trabajadores (SII 2024): '+p[2]+' · a quién: '+p[3]+' · canal: '+p[4]+' · motivo: '+p[5]:'';}
@@ -379,11 +378,8 @@ var LEADS=[
 ['remsur','Remsur','Remsur',/^\*\*6\. Remsur/,0],
 ['multicentro','Multicentro Profesional','Multicentro Profesional',/^- \*\*Multicentro Profesional \(/,1],
 ['italmed','Italmed','Italmed',/^- \*\*Italmed \(/,1],
-['policenter','Policenter','Policenter',/^- \*\*Policenter:/,2],
-['medicenter','Medicenter','Medicenter',/^- \*\*Medicenter:/,2],
-['clini','CLINI','CLINI',/^- \*\*CLINI:/,2]
 ];
-var GROUPS=['Con borrador principal','En reserva','Fuera de tramo o sin tamaño, sin borrador'];
+var GROUPS=['Con borrador principal','En reserva'];
 var last=-1;
 LEADS.forEach(function(x){
   if(x[4]!==last){last=x[4];h3('leads',GROUPS[last]);}
@@ -435,19 +431,6 @@ h3('eventos','Resto del informe 2027 (sin recomendación semanal)');
   var c=card('eventos',e[2]);c.appendChild(el('div','md',md(noHead(annual(e[0])))));
   Q(c,'ev-'+e[1],'¿Qué hacemos con este evento?',follow);
 });
-h3('eventos','Candidatos de eventos');
-note('eventos','**Ninguna de estas personas ni centros está confirmado para un evento de 2027.** La evidencia es de ediciones pasadas; hay que verificar el cargo actual. Maiposalud (candidato A) se decide en la pestaña Leads.');
-c=card('eventos','Superposición marcada «Revisa Sebastián»',sec(F.anual,/^## Revisión de superposiciones/).replace(/^## .*\n/,''));
-Q(c,'ev-superposicion','¿Cómo tratamos RedSalud, Bupa, Dávila e Indisa?',['En pausa hasta que los revise uno a uno','Se pueden considerar (comprar insumos no detiene el contacto)','Excluirlos']);
-var cand=['Pasar a Leads y Contacto','Descartar','Posponer'];
-rows(sec(F.ev,/^### B\./)).forEach(function(r,i){
-  var c=card('eventos',r[1].split(',')[0]+' · '+r[0],'- **Persona y cargo:** '+r[1]+'\n- **Motivo:** '+r[2]+'\n- **Revisión:** '+r[3]+'\n- **Fuente:** [nota posterior de Healthnology 2026](https://www.healthnology.es/healthnology-chile-2026-un-exito-total-en-santiago/)');
-  Q(c,'cand-b'+i,'¿Avanzamos con este candidato?',cand);
-});
-rows(sec(F.ev,/^### C\./)).forEach(function(r,i){
-  var c=card('eventos',r[2].split(',')[0]+' · '+r[1],'- **Evento de referencia:** '+r[0]+'\n- **Persona y cargo:** '+r[2]+'\n- **Motivo:** '+r[3]+'\n- **Fuente:** '+r[4]+'\n- **Revisión:** '+r[5]);
-  Q(c,'cand-c'+i,'¿Avanzamos con este candidato?',cand);
-});
 c=card('eventos','Documentos completos y límites',sec(F.ev,/^## Para Sebastián/)+'\n\n'+sec(F.ev,/^## Límites/));
 docBox(c,F.ev);docBox(c,F.anual);docBox(c,find('eventos-salud-chile-2027.csv'));
 
@@ -456,7 +439,7 @@ h2('borradores','Análisis y borradores');
 note('borradores','**Todos los borradores están pendientes de aprobación de Sebastián. No se envió nada ni se modificó el CRM.** «Aprobar» aquí solo registra tu decisión.');
 c=card('borradores','Resumen del análisis',sec(F.leads,/^## Resumen/).replace(/^## .*\n/,'')+'\n\n'+sec(F.leads,/^## Lista priorizada/));
 docBox(c,F.leads,'Análisis completo');
-add(c,gotoBtn('clave','Cuenta, revisión legal y fecha: ver Decisiones clave','k-cuenta'));
+add(c,gotoBtn('leads','Ver lo ya decidido (cuenta, revisión legal y fecha)','ya-decidido'));
 h3('borradores','Primer contacto (toque 1)');
 var draftOpts=['Aprobar texto','Pedir cambios','Descartar','Posponer'];
 [['maiposalud',1,'Maiposalud'],['formed',2,'Formed'],['multimedical',3,'Multimedical'],['nucleo',4,'Núcleo Salud'],['darsalud',5,'DarSalud'],['remsur',6,'Remsur']].forEach(function(d){
@@ -484,8 +467,8 @@ note('borradores',sec(F.leads,/^### Toques/).split('\n').slice(1,3).join('\n').t
   Q(c,'draft-toque'+(i+2),'¿Qué hacemos con este toque?',draftOpts);
 });
 h3('borradores','Borradores antiguos de Esp. Eventos');
-note('borradores','Esp. Leads y Contacto **no los da por válidos para envío**: el de Moyano queda reemplazado por el de Maiposalud y los otros cuatro conviene dejarlos en pausa hasta decidir si entran las redes grandes.');
-[['villavicencio',/^#### Gabriela/],['moyano',/^#### Aracelli/],['donoso',/^#### Claudia/],['melgarejo',/^#### Jorge/],['pineda',/^#### Rossana/]].forEach(function(d){
+note('borradores','Esp. Leads y Contacto **no los da por válidos para envío**: el de Moyano queda reemplazado por el de Maiposalud. Los borradores antiguos a redes grandes se descartaron con tu decisión de alcance.');
+[['moyano',/^#### Aracelli/]].forEach(function(d){
   var s=sec(F.anual,d[1]),head=s.split('\n')[0].replace(/^#+\s*/,'');
   var meta=s.split('\n').filter(function(l){return /^- \*\*/.test(l)||/^\*\*Asunto/.test(l);}).join('\n');
   var c=card('borradores','Antiguo · '+head,meta.replace(/\n\*\*Asunto/,'\n\n**Asunto'));
@@ -504,7 +487,7 @@ c=card('borradores','Límites del análisis',sec(F.leads,/^## Límites/));
 h2('guiones','Guiones');
 note('guiones',sec(F.gui,/^## Resumen/)+'\n\n[Ver fuente]('+F.gui.url+')');
 c=card('guiones','Indicaciones para los dos guiones de LinkedIn',noHead(sec(F.gui,/^## Para los dos/)));
-add(c,gotoBtn('clave','CTA, originales W51 y contrato: ver Decisiones clave','k-cta'));
+add(c,gotoBtn('leads','Ver lo ya decidido (CTA, originales W51 y contrato)','ya-decidido'));
 var scriptOpts=['Aprobar para producir','Pedir cambios','Descartar','Posponer'];
 h3('guiones','Piezas fuera de la serie');
 [['a',/^## A ·/],['b',/^## B ·/]].forEach(function(g){
@@ -576,7 +559,7 @@ Q(c,'comp-avantyra','Avantyra podría competir más de cerca (hipótesis). ¿Cam
 Q(c,'comp-ideas','¿Qué ideas internacionales quieres que se exploren? (la solución y el precio se definen entre los tres socios después de las entrevistas)',['1. Diagnóstico con archivos exportados','2. Cuadratura explicable de bonos','3. Precio mixto','4. Tres paquetes estándar','5. Observar el trabajo y marcha paralela','6. Canal vía facturación y contabilidad','7. Contenido y herramientas gratuitas','8. Demo con datos ficticios','9. Paquete de confianza de datos','10. Prevención y honorarios','Ninguna por ahora'],{multi:true});
 c=folder('esp-videos-virales/ · Esp. Videos Virales','esp-videos-virales/','Muestra curada de videos sobre software para administración de salud (29 de septiembre a 28 de diciembre), no un ranking. No se vieron todos los videos ni se verificaron las afirmaciones.');
 Q(c,'videos-uso','¿Cómo seguimos con las tendencias de video?',['Seguir igual','Enfocar en administradores de centros','Pausar']);
-c=folder('esp-resultados/ · Esp. Resultados','esp-resultados/','Primer informe, línea base: **0 contactos enviados, 0 reuniones de descubrimiento (de 5), 0 publicaciones registradas y US$0 en Treg**. El eslabón más débil parece ser pasar a las primeras conversaciones (hipótesis).',[['clave','Ir al experimento propuesto']]);
+c=folder('esp-resultados/ · Esp. Resultados','esp-resultados/','Primer informe, línea base: **0 contactos enviados, 0 reuniones de descubrimiento (de 5), 0 publicaciones registradas y US$0 en Treg**. El eslabón más débil parece ser pasar a las primeras conversaciones (hipótesis).',[['leads','Ver lo ya decidido']]);
 Q(c,'res-revision','El viernes 1 de enero es feriado. ¿Cuándo se hace la revisión semanal?',['Jueves 31 en la mañana','Miércoles 30','Otra fecha (en el comentario)']);
 Q(c,'res-serie','La serie de enero casi no apunta a administradores de centros. ¿La ajustamos?',['Sí, sumar guiones para administradores','Mantener el orden actual','Decidirlo en la reunión de socios']);
 Q(c,'res-datos','Faltan conteos del CRM y contactos por canales personales. ¿Se reúnen?',['Sí, antes de la revisión semanal','Más adelante','No por ahora']);
@@ -658,7 +641,7 @@ wipe.onclick=function(){
 };
 mis.appendChild(wipe);
 
-ready=true;go('clave');refresh();
+ready=true;go('leads');refresh();
 })();
 </script>
 </body>
